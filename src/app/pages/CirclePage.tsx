@@ -33,6 +33,15 @@ type FormState = {
 
 const EMPTY_FORM: FormState = { name: "", email: "", location: "", status: "" };
 
+const AVATAR_PALETTE = [
+  "bg-brand-magenta text-white",
+  "bg-brand-sky text-brand-teal-dark",
+  "bg-brand-peach text-brand-plum",
+  "bg-brand-lime text-brand-teal-dark",
+  "bg-brand-lavender text-brand-plum",
+  "bg-brand-olive text-white",
+];
+
 export function CirclePage() {
   const { state, actions } = useApp();
   const [addOpen, setAddOpen] = useState(false);
@@ -80,15 +89,15 @@ export function CirclePage() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-gray-50">
-      <header className="bg-purple-600 text-white px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
+    <div className="h-full flex flex-col bg-brand-cream-soft">
+      <header className="bg-brand-teal text-white px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">My Circle</h1>
+          <h1 className="font-display text-2xl tracking-tight">My Circle</h1>
           <button
             onClick={openAdd}
-            className="flex items-center gap-2 bg-purple-700 px-4 py-2 rounded-lg hover:bg-purple-800"
+            className="flex items-center gap-2 bg-brand-lime text-brand-teal-dark px-4 py-2 rounded-full hover:bg-brand-lime/90 font-medium shadow-sm"
           >
-            <UserPlus className="w-4 h-4" />
+            <UserPlus className="w-4 h-4" strokeWidth={2} />
             <span className="text-sm">Add</span>
           </button>
         </div>
@@ -96,64 +105,70 @@ export function CirclePage() {
 
       <div className="flex-1 overflow-auto px-4 py-4">
         <div className="mb-4">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             {state.members.length} {state.members.length === 1 ? "member" : "members"} in your circle
           </p>
         </div>
 
         <div className="space-y-4">
           {state.members.length === 0 && (
-            <div className="bg-white rounded-xl p-6 text-center shadow-sm">
-              <UserPlus className="w-10 h-10 text-purple-400 mx-auto mb-2" />
-              <p className="font-medium">Your circle is empty</p>
-              <p className="text-sm text-gray-500 mb-4">Add trusted people who can see your location and get alerted.</p>
-              <Button onClick={openAdd} className="bg-purple-600 hover:bg-purple-700">
+            <div className="bg-white rounded-2xl p-6 text-center shadow-sm border border-brand-teal/5">
+              <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-brand-teal-soft flex items-center justify-center">
+                <UserPlus className="w-6 h-6 text-brand-teal" />
+              </div>
+              <p className="font-display text-lg text-brand-teal-dark">Your circle is empty</p>
+              <p className="text-sm text-muted-foreground mb-4">
+                Add trusted people who can see your location and get alerted.
+              </p>
+              <Button onClick={openAdd} className="bg-brand-teal hover:bg-brand-teal-dark">
                 Add your first member
               </Button>
             </div>
           )}
 
-          {state.members.map((member) => (
+          {state.members.map((member, i) => (
             <button
               key={member.id}
               onClick={() => openEdit(member)}
-              className="w-full text-left bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow"
+              className="w-full text-left bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border border-brand-teal/5"
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                    <span className="text-purple-600 font-semibold text-lg">{member.name[0]}</span>
+                  <div
+                    className={`w-12 h-12 rounded-full flex items-center justify-center font-display text-lg ${AVATAR_PALETTE[i % AVATAR_PALETTE.length]}`}
+                  >
+                    {member.name[0]}
                   </div>
                   <div>
-                    <h3 className="font-semibold">{member.name}</h3>
-                    <p className="text-sm text-gray-500">{member.email}</p>
+                    <h3 className="font-semibold text-brand-teal-dark">{member.name}</h3>
+                    <p className="text-sm text-muted-foreground">{member.email}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1">
-                  <div className="w-2 h-2 bg-green-500 rounded-full" />
-                  <span className="text-xs text-green-600 font-medium">Safe</span>
+                <div className="flex items-center gap-1 bg-brand-lime/40 px-2 py-1 rounded-full">
+                  <div className="w-1.5 h-1.5 bg-brand-olive rounded-full" />
+                  <span className="text-xs text-brand-teal-dark font-medium">Safe</span>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <MapPin className="w-4 h-4" />
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin className="w-4 h-4 text-brand-teal" strokeWidth={1.75} />
                   <span>{member.location}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Clock className="w-4 h-4" />
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Clock className="w-4 h-4 text-brand-teal" strokeWidth={1.75} />
                     <span>Last seen {relativeTime(member.lastSeenISO)}</span>
                   </div>
-                  <div className="flex items-center gap-1 text-sm text-gray-600">
-                    <Battery className="w-4 h-4" />
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <Battery className="w-4 h-4 text-brand-teal" strokeWidth={1.75} />
                     <span>{member.battery}%</span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-3 pt-3 border-t border-gray-100">
-                <p className="text-sm text-gray-700">{member.status}</p>
+              <div className="mt-3 pt-3 border-t border-brand-teal/10">
+                <p className="text-sm text-foreground/80">{member.status}</p>
               </div>
             </button>
           ))}
@@ -164,7 +179,9 @@ export function CirclePage() {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add to your circle</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Add to your circle
+            </DialogTitle>
             <DialogDescription>
               They'll be able to see your location when sharing is on.
             </DialogDescription>
@@ -174,7 +191,7 @@ export function CirclePage() {
             <Button variant="outline" onClick={() => setAddOpen(false)}>
               Cancel
             </Button>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={submitAdd}>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={submitAdd}>
               Add member
             </Button>
           </DialogFooter>
@@ -185,14 +202,16 @@ export function CirclePage() {
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit {editing?.name}</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Edit {editing?.name}
+            </DialogTitle>
             <DialogDescription>Update info or remove this person.</DialogDescription>
           </DialogHeader>
           <MemberForm form={form} setForm={setForm} />
           <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button
               variant="outline"
-              className="text-red-600 hover:text-red-700"
+              className="text-brand-magenta border-brand-magenta/30 hover:bg-brand-magenta/10 hover:text-brand-magenta"
               onClick={() => editing && setConfirmDelete(editing)}
             >
               <Trash2 className="w-4 h-4 mr-1" /> Remove
@@ -201,7 +220,7 @@ export function CirclePage() {
               <Button variant="outline" onClick={() => setEditing(null)}>
                 Cancel
               </Button>
-              <Button className="bg-purple-600 hover:bg-purple-700" onClick={submitEdit}>
+              <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={submitEdit}>
                 Save
               </Button>
             </div>
@@ -213,7 +232,9 @@ export function CirclePage() {
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove {confirmDelete?.name}?</AlertDialogTitle>
+            <AlertDialogTitle className="font-display text-xl text-brand-teal-dark">
+              Remove {confirmDelete?.name}?
+            </AlertDialogTitle>
             <AlertDialogDescription>
               They'll no longer be in your circle or receive your alerts.
             </AlertDialogDescription>
@@ -222,7 +243,7 @@ export function CirclePage() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={doDelete}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-brand-magenta hover:bg-brand-plum"
             >
               Remove
             </AlertDialogAction>

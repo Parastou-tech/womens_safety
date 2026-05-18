@@ -14,6 +14,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useApp } from "../store";
+import { LogoMark } from "../components/Logo";
 import {
   Dialog,
   DialogContent,
@@ -65,7 +66,6 @@ export function SettingsPage() {
   const [open, setOpen] = useState<DialogKey>(null);
   const [signOutConfirm, setSignOutConfirm] = useState(false);
 
-  // form draft state for the active dialog
   const [draftName, setDraftName] = useState(state.profile.name);
   const [draftEmail, setDraftEmail] = useState(state.profile.email);
   const [draftSafeword, setDraftSafeword] = useState(state.settings.safeword);
@@ -89,30 +89,65 @@ export function SettingsPage() {
 
   const sections: {
     title: string;
-    items: { key: DialogKey; name: string; icon: ComponentType<{ className?: string }>; value: string }[];
+    items: { key: DialogKey; name: string; icon: ComponentType<{ className?: string; strokeWidth?: number }>; value: string }[];
   }[] = [
     {
       title: "Account",
       items: [
         { key: "profile", name: "Profile", icon: User, value: state.profile.name },
-        { key: "privacy", name: "Privacy", icon: Lock, value: state.settings.privacy.shareWithCircle ? "Sharing on" : "Sharing off" },
-        { key: "notifications", name: "Notifications", icon: Bell, value: state.settings.notifications ? "On" : "Off" },
+        {
+          key: "privacy",
+          name: "Privacy",
+          icon: Lock,
+          value: state.settings.privacy.shareWithCircle ? "Sharing on" : "Sharing off",
+        },
+        {
+          key: "notifications",
+          name: "Notifications",
+          icon: Bell,
+          value: state.settings.notifications ? "On" : "Off",
+        },
       ],
     },
     {
       title: "Safe Mode Configuration",
       items: [
         { key: "safeword", name: "Voice Safeword", icon: Mic, value: state.settings.safeword },
-        { key: "stall", name: "Stall Detection Time", icon: Shield, value: `${state.settings.stallMinutes} minutes` },
-        { key: "etaBuffer", name: "ETA Buffer Time", icon: Shield, value: `${state.settings.etaBufferMinutes} minutes` },
-        { key: "autoAlerts", name: "Auto-Alert Settings", icon: Bell, value: `${Object.values(state.settings.autoAlerts).filter(Boolean).length}/3 on` },
+        {
+          key: "stall",
+          name: "Stall Detection Time",
+          icon: Shield,
+          value: `${state.settings.stallMinutes} minutes`,
+        },
+        {
+          key: "etaBuffer",
+          name: "ETA Buffer Time",
+          icon: Shield,
+          value: `${state.settings.etaBufferMinutes} minutes`,
+        },
+        {
+          key: "autoAlerts",
+          name: "Auto-Alert Settings",
+          icon: Bell,
+          value: `${Object.values(state.settings.autoAlerts).filter(Boolean).length}/3 on`,
+        },
       ],
     },
     {
       title: "Location & Circle",
       items: [
-        { key: "locationSharing", name: "Location Sharing", icon: MapPin, value: state.settings.locationSharing },
-        { key: "circlePermissions", name: "Circle Permissions", icon: Shield, value: `${state.members.filter((m) => m.canSeeMe).length}/${state.members.length}` },
+        {
+          key: "locationSharing",
+          name: "Location Sharing",
+          icon: MapPin,
+          value: state.settings.locationSharing,
+        },
+        {
+          key: "circlePermissions",
+          name: "Circle Permissions",
+          icon: Shield,
+          value: `${state.members.filter((m) => m.canSeeMe).length}/${state.members.length}`,
+        },
       ],
     },
     {
@@ -125,26 +160,24 @@ export function SettingsPage() {
   ];
 
   return (
-    <div className="h-full flex flex-col bg-gray-50">
-      <header className="bg-purple-600 text-white px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
-        <h1 className="text-xl font-semibold">Settings</h1>
+    <div className="h-full flex flex-col bg-brand-cream-soft">
+      <header className="bg-brand-teal text-white px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        <h1 className="font-display text-2xl tracking-tight">Settings</h1>
       </header>
 
       <div className="flex-1 overflow-auto">
         <button
           onClick={() => setOpen("profile")}
-          className="w-full bg-white px-4 py-6 mb-4 text-left hover:bg-gray-50"
+          className="w-full bg-white px-4 py-6 mb-4 text-left hover:bg-brand-cream-soft border-b border-brand-teal/5"
         >
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center">
-              <span className="text-purple-600 font-semibold text-2xl">
-                {state.profile.name[0] ?? "?"}
-              </span>
+            <div className="w-16 h-16 bg-brand-peach text-brand-plum rounded-full flex items-center justify-center font-display text-2xl">
+              {state.profile.name[0] ?? "?"}
             </div>
             <div>
-              <h2 className="font-semibold text-lg">{state.profile.name}</h2>
-              <p className="text-sm text-gray-500">{state.profile.email}</p>
-              <p className="text-xs text-green-600 mt-1">
+              <h2 className="font-display text-xl text-brand-teal-dark">{state.profile.name}</h2>
+              <p className="text-sm text-muted-foreground">{state.profile.email}</p>
+              <p className="text-xs text-brand-olive mt-1 font-medium">
                 ● Location sharing {state.settings.locationSharing}
               </p>
             </div>
@@ -153,23 +186,29 @@ export function SettingsPage() {
 
         {sections.map((section) => (
           <div key={section.title} className="mb-4">
-            <h3 className="px-4 py-2 text-sm font-semibold text-gray-600">{section.title}</h3>
+            <h3 className="px-4 py-2 text-xs font-semibold text-brand-teal/70 uppercase tracking-wider">
+              {section.title}
+            </h3>
             <div className="bg-white">
               {section.items.map((item, index) => (
                 <button
                   key={item.name}
                   onClick={() => setOpen(item.key)}
-                  className={`w-full px-4 py-4 flex items-center justify-between hover:bg-gray-50 ${
-                    index !== section.items.length - 1 ? "border-b border-gray-100" : ""
+                  className={`w-full px-4 py-4 flex items-center justify-between hover:bg-brand-cream-soft ${
+                    index !== section.items.length - 1
+                      ? "border-b border-brand-teal/5"
+                      : ""
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <item.icon className="w-5 h-5 text-gray-600" />
+                    <item.icon className="w-5 h-5 text-brand-teal" strokeWidth={1.75} />
                     <span className="font-medium">{item.name}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {item.value && <span className="text-sm text-gray-500">{item.value}</span>}
-                    <ChevronRight className="w-5 h-5 text-gray-400" />
+                    {item.value && (
+                      <span className="text-sm text-muted-foreground">{item.value}</span>
+                    )}
+                    <ChevronRight className="w-5 h-5 text-brand-teal/40" />
                   </div>
                 </button>
               ))}
@@ -177,12 +216,12 @@ export function SettingsPage() {
           </div>
         ))}
 
-        <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 mx-4 mb-4">
+        <div className="bg-brand-teal-soft border border-brand-teal/15 rounded-2xl p-4 mx-4 mb-4">
           <div className="flex items-start gap-3">
-            <Shield className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+            <Shield className="w-5 h-5 text-brand-teal flex-shrink-0 mt-0.5" strokeWidth={1.75} />
             <div>
-              <h3 className="font-semibold text-purple-900 mb-1">Safe Mode Settings</h3>
-              <p className="text-sm text-purple-800">
+              <h3 className="font-semibold text-brand-teal-dark mb-1">Safe Mode Settings</h3>
+              <p className="text-sm text-brand-teal-dark/85">
                 Configure how Safe Mode monitors your journey and when it alerts your circle.
               </p>
             </div>
@@ -192,16 +231,19 @@ export function SettingsPage() {
         <div className="px-4 py-4">
           <button
             onClick={() => setSignOutConfirm(true)}
-            className="w-full bg-red-50 text-red-600 py-3 rounded-lg font-semibold hover:bg-red-100 flex items-center justify-center gap-2"
+            className="w-full bg-brand-magenta/10 text-brand-magenta py-3 rounded-xl font-semibold hover:bg-brand-magenta/15 flex items-center justify-center gap-2"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="w-5 h-5" strokeWidth={1.75} />
             Sign Out
           </button>
         </div>
 
-        <div className="px-4 pb-8 text-center">
-          <p className="text-xs text-gray-500">Version 1.0.0</p>
-          <p className="text-xs text-gray-400 mt-1">© 2026 SafeCircle</p>
+        <div className="px-4 pb-8 text-center flex flex-col items-center gap-2">
+          <span className="text-brand-teal/50">
+            <LogoMark size={24} />
+          </span>
+          <p className="text-xs text-muted-foreground">Version 1.0.0</p>
+          <p className="text-xs text-muted-foreground/70">© 2026 Safe Circle</p>
         </div>
       </div>
 
@@ -209,13 +251,19 @@ export function SettingsPage() {
       <Dialog open={open === "profile"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit profile</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Edit profile
+            </DialogTitle>
             <DialogDescription>Update your name and email.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div>
               <Label htmlFor="p-name">Name</Label>
-              <Input id="p-name" value={draftName} onChange={(e) => setDraftName(e.target.value)} />
+              <Input
+                id="p-name"
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+              />
             </div>
             <div>
               <Label htmlFor="p-email">Email</Label>
@@ -228,9 +276,11 @@ export function SettingsPage() {
             </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={close}>Cancel</Button>
+            <Button variant="outline" onClick={close}>
+              Cancel
+            </Button>
             <Button
-              className="bg-purple-600 hover:bg-purple-700"
+              className="bg-brand-teal hover:bg-brand-teal-dark"
               onClick={() => {
                 if (!draftName.trim() || !draftEmail.trim()) {
                   toast.error("Name and email are required");
@@ -251,8 +301,10 @@ export function SettingsPage() {
       <Dialog open={open === "privacy"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Privacy</DialogTitle>
-            <DialogDescription>Control what data SafeCircle shares.</DialogDescription>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Privacy
+            </DialogTitle>
+            <DialogDescription>Control what data Safe Circle shares.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <SwitchRow
@@ -267,7 +319,7 @@ export function SettingsPage() {
             />
             <SwitchRow
               label="Anonymous analytics"
-              description="Help improve SafeCircle. No personal data."
+              description="Help improve Safe Circle. No personal data."
               checked={state.settings.privacy.analytics}
               onChange={(v) =>
                 actions.updateSettings({
@@ -277,7 +329,9 @@ export function SettingsPage() {
             />
           </div>
           <DialogFooter>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={close}>Done</Button>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={close}>
+              Done
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -286,7 +340,9 @@ export function SettingsPage() {
       <Dialog open={open === "notifications"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Notifications</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Notifications
+            </DialogTitle>
             <DialogDescription>Get push alerts for circle activity.</DialogDescription>
           </DialogHeader>
           <div className="py-2">
@@ -298,7 +354,9 @@ export function SettingsPage() {
             />
           </div>
           <DialogFooter>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={close}>Done</Button>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={close}>
+              Done
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -307,9 +365,12 @@ export function SettingsPage() {
       <Dialog open={open === "safeword"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Voice Safeword</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Voice Safeword
+            </DialogTitle>
             <DialogDescription>
-              A single word that triggers an alert when spoken aloud, even when your phone is locked.
+              A single word that triggers an alert when spoken aloud, even when your phone is
+              locked.
             </DialogDescription>
           </DialogHeader>
           <div className="py-2">
@@ -320,14 +381,16 @@ export function SettingsPage() {
               onChange={(e) => setDraftSafeword(e.target.value)}
               placeholder="emergency"
             />
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-muted-foreground mt-2">
               Tip: pick a word you wouldn't say in normal conversation.
             </p>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={close}>Cancel</Button>
+            <Button variant="outline" onClick={close}>
+              Cancel
+            </Button>
             <Button
-              className="bg-purple-600 hover:bg-purple-700"
+              className="bg-brand-teal hover:bg-brand-teal-dark"
               onClick={() => {
                 const trimmed = draftSafeword.trim().toLowerCase();
                 if (!trimmed) {
@@ -349,7 +412,9 @@ export function SettingsPage() {
       <Dialog open={open === "stall"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Stall Detection Time</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Stall Detection Time
+            </DialogTitle>
             <DialogDescription>
               Alert your circle if you stop moving for this long.
             </DialogDescription>
@@ -359,16 +424,22 @@ export function SettingsPage() {
               value={String(state.settings.stallMinutes)}
               onValueChange={(v) => actions.updateSettings({ stallMinutes: Number(v) })}
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {[1, 3, 5, 10, 15].map((n) => (
-                  <SelectItem key={n} value={String(n)}>{n} minutes</SelectItem>
+                  <SelectItem key={n} value={String(n)}>
+                    {n} minutes
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <DialogFooter>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={close}>Done</Button>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={close}>
+              Done
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -377,7 +448,9 @@ export function SettingsPage() {
       <Dialog open={open === "etaBuffer"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>ETA Buffer Time</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              ETA Buffer Time
+            </DialogTitle>
             <DialogDescription>
               Grace period after your ETA before alerts go out.
             </DialogDescription>
@@ -387,16 +460,22 @@ export function SettingsPage() {
               value={String(state.settings.etaBufferMinutes)}
               onValueChange={(v) => actions.updateSettings({ etaBufferMinutes: Number(v) })}
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {[5, 10, 15, 20, 30].map((n) => (
-                  <SelectItem key={n} value={String(n)}>{n} minutes</SelectItem>
+                  <SelectItem key={n} value={String(n)}>
+                    {n} minutes
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <DialogFooter>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={close}>Done</Button>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={close}>
+              Done
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -405,7 +484,9 @@ export function SettingsPage() {
       <Dialog open={open === "autoAlerts"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Auto-Alert Settings</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Auto-Alert Settings
+            </DialogTitle>
             <DialogDescription>Which signals should alert your circle?</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
@@ -441,7 +522,9 @@ export function SettingsPage() {
             />
           </div>
           <DialogFooter>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={close}>Done</Button>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={close}>
+              Done
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -450,17 +533,23 @@ export function SettingsPage() {
       <Dialog open={open === "locationSharing"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Location Sharing</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Location Sharing
+            </DialogTitle>
             <DialogDescription>When does your circle see your location?</DialogDescription>
           </DialogHeader>
           <div className="py-2">
             <Select
               value={state.settings.locationSharing}
               onValueChange={(v) =>
-                actions.updateSettings({ locationSharing: v as typeof state.settings.locationSharing })
+                actions.updateSettings({
+                  locationSharing: v as typeof state.settings.locationSharing,
+                })
               }
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="Always">Always</SelectItem>
                 <SelectItem value="While Using">While Using app</SelectItem>
@@ -469,7 +558,9 @@ export function SettingsPage() {
             </Select>
           </div>
           <DialogFooter>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={close}>Done</Button>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={close}>
+              Done
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -478,12 +569,14 @@ export function SettingsPage() {
       <Dialog open={open === "circlePermissions"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Circle Permissions</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Circle Permissions
+            </DialogTitle>
             <DialogDescription>Choose who can see your location.</DialogDescription>
           </DialogHeader>
           <div className="py-2 space-y-3 max-h-72 overflow-auto">
             {state.members.length === 0 && (
-              <p className="text-sm text-gray-500">No members in your circle yet.</p>
+              <p className="text-sm text-muted-foreground">No members in your circle yet.</p>
             )}
             {state.members.map((m) => (
               <SwitchRow
@@ -496,7 +589,9 @@ export function SettingsPage() {
             ))}
           </div>
           <DialogFooter>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={close}>Done</Button>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={close}>
+              Done
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -505,17 +600,32 @@ export function SettingsPage() {
       <Dialog open={open === "help"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Help Center</DialogTitle>
-            <DialogDescription>Quick answers about SafeCircle.</DialogDescription>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Help Center
+            </DialogTitle>
+            <DialogDescription>Quick answers about Safe Circle.</DialogDescription>
           </DialogHeader>
-          <div className="text-sm text-gray-700 space-y-2 py-2">
-            <p><strong>Safe Mode</strong> tracks a trip you start and pings your circle if anything looks wrong.</p>
-            <p><strong>Safeword</strong> is a panic word your phone listens for, even on the lock screen.</p>
-            <p><strong>Circle</strong> is the trusted people who can see your location and get alerts.</p>
-            <p className="text-xs text-gray-500 pt-2">This is a class prototype — no real backend or live tracking.</p>
+          <div className="text-sm text-foreground/85 space-y-2 py-2">
+            <p>
+              <strong>Safe Mode</strong> tracks a trip you start and pings your circle if anything
+              looks wrong.
+            </p>
+            <p>
+              <strong>Safeword</strong> is a panic word your phone listens for, even on the lock
+              screen.
+            </p>
+            <p>
+              <strong>Circle</strong> is the trusted people who can see your location and get
+              alerts.
+            </p>
+            <p className="text-xs text-muted-foreground pt-2">
+              This is a class prototype — no real backend or live tracking.
+            </p>
           </div>
           <DialogFooter>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={close}>Got it</Button>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={close}>
+              Got it
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -524,15 +634,24 @@ export function SettingsPage() {
       <Dialog open={open === "contact"} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Contact Support</DialogTitle>
+            <DialogTitle className="font-display text-2xl text-brand-teal-dark">
+              Contact Support
+            </DialogTitle>
             <DialogDescription>We usually reply within 24 hours.</DialogDescription>
           </DialogHeader>
-          <div className="text-sm text-gray-700 py-2 space-y-1">
-            <p>Email: <a href="mailto:support@safecircle.app" className="text-purple-600 underline">support@safecircle.app</a></p>
+          <div className="text-sm text-foreground/85 py-2 space-y-1">
+            <p>
+              Email:{" "}
+              <a href="mailto:hello@safecircle.app" className="text-brand-teal underline">
+                hello@safecircle.app
+              </a>
+            </p>
             <p>Hours: Mon–Fri, 9am–6pm PT</p>
           </div>
           <DialogFooter>
-            <Button className="bg-purple-600 hover:bg-purple-700" onClick={close}>Close</Button>
+            <Button className="bg-brand-teal hover:bg-brand-teal-dark" onClick={close}>
+              Close
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -541,15 +660,18 @@ export function SettingsPage() {
       <AlertDialog open={signOutConfirm} onOpenChange={setSignOutConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Sign out and reset?</AlertDialogTitle>
+            <AlertDialogTitle className="font-display text-xl text-brand-teal-dark">
+              Sign out and reset?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This clears all local data — your circle, settings, and notifications — back to defaults.
+              This clears all local data — your circle, settings, and notifications — back to
+              defaults.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-brand-magenta hover:bg-brand-plum"
               onClick={() => {
                 actions.resetAll();
                 toast.success("Signed out — defaults restored");
@@ -580,7 +702,7 @@ function SwitchRow({
     <div className="flex items-center justify-between gap-3">
       <div>
         <p className="font-medium">{label}</p>
-        {description && <p className="text-xs text-gray-500">{description}</p>}
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
       <Switch checked={checked} onCheckedChange={onChange} />
     </div>
