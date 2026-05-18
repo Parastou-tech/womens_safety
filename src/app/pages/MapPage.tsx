@@ -139,7 +139,7 @@ export function MapPage() {
       </div>
 
       <Sheet open={bellOpen} onOpenChange={setBellOpen}>
-        <SheetContent side="right" className="w-[85vw] sm:max-w-sm p-0 flex flex-col">
+        <SheetContent side="right" className="p-0 flex flex-col">
           <SheetHeader className="px-4 py-4 border-b">
             <SheetTitle>Notifications</SheetTitle>
             <SheetDescription>

@@ -1,9 +1,14 @@
 import { Outlet, NavLink } from "react-router";
 import { MapPin, Users, Shield, Settings } from "lucide-react";
+import { PHONE_SHELL_ID } from "./ui/phone-shell";
+import { Toaster } from "./ui/sonner";
 
 export function Layout() {
   return (
-    <div className="h-dvh flex flex-col bg-gray-50 max-w-md mx-auto shadow-xl">
+    <div
+      id={PHONE_SHELL_ID}
+      className="h-dvh flex flex-col bg-gray-50 max-w-md mx-auto shadow-xl relative overflow-hidden"
+    >
       <div className="flex-1 overflow-auto">
         <Outlet />
       </div>
@@ -59,6 +64,8 @@ export function Layout() {
           </NavLink>
         </div>
       </nav>
+
+      <Toaster position="top-center" richColors />
     </div>
   );
 }
